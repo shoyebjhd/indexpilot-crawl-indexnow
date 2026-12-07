@@ -60,21 +60,13 @@ class IndexPilot_Admin {
 	}
 
 	/**
-	 * Guard AJAX access with manage_options capability and nonce.
-	 */
-	private static function guard() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'indexpilot' ) ), 403 );
-		}
-		check_ajax_referer( 'indexpilot_nonce', 'nonce' );
-	}
-
-	/**
 	 * AJAX: Ping URLs manually via IndexNow.
 	 */
 	public static function ajax_submit_urls() {
-		self::guard();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by guard().
+		check_ajax_referer( 'indexpilot_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'indexpilot' ) ), 403 );
+		}
 		$raw   = (string) wp_unslash( $_POST['urls'] ?? '' );
 		$lines = preg_split( '/\r\n|\r|\n/', $raw );
 		$urls  = array_filter( array_map( 'trim', (array) $lines ) );
@@ -89,8 +81,10 @@ class IndexPilot_Admin {
 	 * AJAX: Save IndexNow & Archive X-Robots-Tag hygiene settings.
 	 */
 	public static function ajax_save_settings() {
-		self::guard();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by guard().
+		check_ajax_referer( 'indexpilot_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'indexpilot' ) ), 403 );
+		}
 		$raw  = wp_unslash( $_POST );
 		$key  = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string) ( $raw['api_key'] ?? '' ) );
 		$cur  = indexpilot_get_settings();
@@ -111,8 +105,10 @@ class IndexPilot_Admin {
 	 * AJAX: Save 410 Gone path rules cleanly.
 	 */
 	public static function ajax_save_gone() {
-		self::guard();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by guard().
+		check_ajax_referer( 'indexpilot_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'indexpilot' ) ), 403 );
+		}
 		$raw   = (string) wp_unslash( $_POST['rules'] ?? '' );
 		$lines = preg_split( '/\r\n|\r|\n/', $raw );
 		$clean = array();
@@ -135,13 +131,18 @@ class IndexPilot_Admin {
 	 * AJAX: Probe live XML Sitemap index + child entries cleanly.
 	 */
 	public static function ajax_audit_sitemap() {
-		self::guard();
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by guard().
+		check_ajax_referer( 'indexpilot_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'indexpilot' ) ), 403 );
+		}
 		$target = esc_url_raw( (string) wp_unslash( $_POST['sitemap_url'] ?? home_url( '/sitemaps.xml' ) ) );
-		$res    = wp_remote_get( $target, array( 'timeout' => 8 ) );
+		if ( ! wp_http_validate_url( $target ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid or disallowed sitemap URL.', 'indexpilot' ) ), 400 );
+		}
+		$res    = wp_safe_remote_get( $target, array( 'timeout' => 8 ) );
 		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
 			$target = home_url( '/wp-sitemap.xml' );
-			$res    = wp_remote_get( $target, array( 'timeout' => 8 ) );
+			$res    = wp_safe_remote_get( $target, array( 'timeout' => 8 ) );
 		}
 		if ( is_wp_error( $res ) ) {
 			wp_send_json_error( array( 'message' => $res->get_error_message() ), 500 );
@@ -211,7 +212,8 @@ class IndexPilot_Admin {
 					<div>
 						<div class="ip-kpi-lbl"><?php esc_html_e( 'IndexNow Delivery', 'indexpilot' ); ?></div>
 						<div class="ip-kpi-val"><?php echo esc_html( (string) $rate ); ?><span>%</span></div>
-						<div class="ip-kpi-sub"><?php echo esc_html( count( $log ) . ' logged ping(s)' ); ?></div>
+						/* translators: %d: Count of logged IndexNow notifications. */
+						<div class="ip-kpi-sub"><?php echo esc_html( sprintf( __( '%d logged ping(s)', 'indexpilot' ), count( $log ) ) ); ?></div>
 					</div>
 				</div>
 				<div class="ip-card">

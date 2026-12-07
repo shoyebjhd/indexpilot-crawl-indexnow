@@ -116,8 +116,12 @@ class IndexPilot_Crawler {
 		if ( ! in_array( $post->post_type, $allowed, true ) ) {
 			return;
 		}
+		if ( get_transient( 'indexpilot_ping_' . (int) $post->ID ) ) {
+			return;
+		}
 		$permalink = get_permalink( $post->ID );
 		if ( $permalink ) {
+			set_transient( 'indexpilot_ping_' . (int) $post->ID, 1, 60 );
 			self::submit_urls( array( $permalink ), 'auto:' . $old_status . '->publish' );
 		}
 	}
@@ -157,7 +161,7 @@ class IndexPilot_Crawler {
 			'urlList'     => array_slice( $clean, 0, 500 ),
 		);
 
-		$res = wp_remote_post(
+		$res = wp_safe_remote_post(
 			'https://api.indexnow.org/indexnow',
 			array(
 				'timeout' => 8,

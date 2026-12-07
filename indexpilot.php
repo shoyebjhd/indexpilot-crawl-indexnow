@@ -3,7 +3,7 @@
  * Plugin Name:       IndexPilot
  * Plugin URI:        https://eosite.com/open-source/
  * Description:       Instant IndexNow search pinging on post publish/update with verified key-file serving, HTTP 410 Gone crawl-budget cleaner for deleted spam URLs, archive X-Robots-Tag hygiene, and live XML sitemap indexability auditor.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Abdullah Al Shoyeb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'INDEXPILOT_VERSION', '1.0.0' );
+define( 'INDEXPILOT_VERSION', '1.0.1' );
 define( 'INDEXPILOT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'INDEXPILOT_URL', plugin_dir_url( __FILE__ ) );
 define( 'INDEXPILOT_BASENAME', plugin_basename( __FILE__ ) );
